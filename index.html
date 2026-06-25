@@ -1,0 +1,202 @@
+<!DOCTYPE html>
+<html>
+
+<head>
+  <title>Springs Playground</title>
+  <style>
+    #cvs {
+      border: #333333 solid 1pt;
+    }
+  </style>
+  <script type="text/javascript">
+    window.onload = () => {
+      rngX0 = document.getElementById("rngX0");
+      lblX0 = document.getElementById("lblX0");
+      rngY0 = document.getElementById("rngY0");
+      lblY0 = document.getElementById("lblY0");
+      rngVX0 = document.getElementById("rngVX0");
+      lblVX0 = document.getElementById("lblVX0");
+      rngVY0 = document.getElementById("rngVY0");
+      lblVY0 = document.getElementById("lblVY0");
+      rngKX = document.getElementById("rngKX");
+      lblKX = document.getElementById("lblKx");
+      rngKY = document.getElementById("rngKY");
+      lblKY = document.getElementById("lblKy");
+      btnStart = document.getElementById("btnStart");
+      btnStop = document.getElementById("btnStop");
+      cvs = document.getElementById("cvs");
+      reqid = null;
+
+      w = h = 400;
+      cvs.width = w;
+      cvs.height = h;
+
+      ctx = cvs.getContext("2d");
+      ctx.translate(w / 2, h / 2);
+      ctx.scale(0.2 * w, -0.2 * h);
+
+      kx = 1.0;
+      ky = 1.0;
+      x = 0.0;
+      y = 0.0;
+      vx = 0.0;
+      vy = 0.0;
+      ax = 0.0;
+      ay = 0.0;
+      dt = 1e-1;
+
+      hist = [];
+
+      getInputs = () => {
+        x = parseFloat(rngX0.value);
+        y = parseFloat(rngY0.value);
+        vx = parseFloat(rngVX0.value);
+        vy = parseFloat(rngVY0.value);
+        kx = parseFloat(rngKX.value);
+        ky = parseFloat(rngKY.value);
+
+        lblX0.innerText = x;
+        lblY0.innerText = y;
+        lblVX0.innerText = vx;
+        lblVY0.innerText = vy;
+        lblKX.innerText = kx;
+        lblKY.innerText = ky;
+
+        redraw();
+      }
+
+      redraw = () => {
+        // lblX0.innerText = rngX0.value = x;
+        // lblY0.innerText = rngY0.value = y;
+        // lblVX0.innerText = rngVX0.value = vx;
+        // lblVY0.innerText = rngVY0.value = vy;
+
+        ctx.fillStyle = "#ffffff";
+        ctx.fillRect(-w, -h, 2 * w, 2 * h);
+
+        ctx.lineWidth = "0.01";
+        ctx.beginPath();
+        ctx.arc(0, 0, 1, 0, 360);
+        ctx.stroke();
+
+        hist.forEach((item, index) => {
+          ctx.beginPath();
+          fade = 0.7 * index / hist.length;
+          ctx.fillStyle = "rgba(0,0,255," + fade + ")";
+          ctx.arc(item[0], item[1], 0.05, 0, 360);
+          ctx.fill();
+        });
+        ctx.beginPath();
+        ctx.fillStyle = "#0000ff";
+        ctx.arc(x, y, 0.1, 0, 360);
+        ctx.fill();
+
+        ctx.lineWidth = 0.01;
+        ctx.beginPath();
+        ctx.moveTo(x, y);
+        ctx.lineTo(x + vx, y + vy);
+        ctx.stroke();
+
+        ctx.beginPath();
+        ctx.moveTo(x, y);
+        ctx.lineTo(x, y + vy);
+        ctx.stroke();
+
+        ctx.beginPath();
+        ctx.moveTo(x, y);
+        ctx.lineTo(x + vx, y);
+        ctx.stroke();
+      }
+
+      simulate = () => {
+        ax = -kx * x;
+        ay = -ky * y;
+
+        vx += ax * dt;
+        vy += ay * dt;
+
+        x += vx * dt;
+        y += vy * dt;
+
+        if (hist.length > 66)
+          hist.shift();
+        hist.push([x, y]);
+
+        redraw();
+
+        reqid = requestAnimationFrame(simulate);
+      }
+
+      redraw();
+
+      rngX0.oninput = getInputs;
+      rngY0.oninput = getInputs;
+      rngVX0.oninput = getInputs;
+      rngVY0.oninput = getInputs;
+      rngKX.oninput = getInputs;
+      rngKY.oninput = getInputs;
+
+      btnStart.onclick = () => {
+        getInputs();
+        if (!reqid) reqid = requestAnimationFrame(simulate);
+      }
+      btnStop.onclick = () => {
+        if (reqid) cancelAnimationFrame(reqid); reqid = null;
+      }
+      btnReset.onclick = () => {
+        rngX0.value = 0;
+        rngY0.value = 0;
+        rngVX0.value = 0;
+        rngVY0.value = 0;
+        rngKX.value = 1;
+        rngKY.value = 1;
+        getInputs();
+      }
+      btnCircle.onclick = () => {
+        rngX0.value = 0;
+        rngY0.value = 1;
+        rngVX0.value = 1;
+        rngVY0.value = 0;
+        rngKX.value = 1;
+        rngKY.value = 1;
+        getInputs();
+      }
+    }
+  </script>
+</head>
+
+<body>
+  <label>x0:</label>
+  <input id="rngX0" type="range" min="-1" max="1" step="0.1" />
+  <label id="lblX0">0</label>
+  <br>
+  <label>y0:</label>
+  <input id="rngY0" type="range" min="-1" max="1" step="0.1" />
+  <label id="lblY0">0</label>
+  <br>
+  <label>vx0:</label>
+  <input id="rngVX0" type="range" min="-1" max="1" step="0.1" />
+  <label id="lblVX0">0</label>
+  <br>
+  <label>vy0:</label>
+  <input id="rngVY0" type="range" min="-1" max="1" step="0.1" />
+  <label id="lblVY0">0</label>
+  <br>
+  <label>kx:</label>
+  <input id="rngKX" type="range" min="0" max="1" step="0.01" />
+  <label id="lblKx">1</label>
+  <br>
+  <label>ky:</label>
+  <input id="rngKY" type="range" min="0" max="1" step="0.01" />
+  <label id="lblKy">1</label>
+  <br>
+  <input id="btnStart" type="button" value="Start" />
+  <input id="btnStop" type="button" value="Stop" />
+  <input id="btnReset" type="button" value="Reset" />
+  <input id="btnCircle" type="button" value="Circle" />
+  <br>
+  <canvas id="cvs">
+  </canvas>
+</body>
+
+</html>
